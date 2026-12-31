@@ -8,7 +8,7 @@
 <section class="panel"><h3 class="sectionTitle">إدارة المنتجات</h3><div id="products" class="productGrid">جارٍ التحميل…</div></section>
 </section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const db=window.supabase.createClient("https://ylcrpyuhcolztrjtsfhk","sb_publishable_foR6Qr8axtRTSnXRzwcPhQ_hTrnK0jj");const $=x=>document.getElementById(x);
+const db=window.supabase.createClient("https://ylcrpyuhcolztrjtsfhk.supabase.co","sb_publishable_foR6Qr8axtRTSnXRzwcPhQ_hTrnK0jj");const $=x=>document.getElementById(x);
 const labels={new:"جديد",confirmed:"تم التأكيد",preparing:"قيد التجهيز",ready:"جاهز للاستلام",completed:"مكتمل",cancelled:"ملغي"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let categories=[];
