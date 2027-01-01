@@ -48,7 +48,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 $("all").onclick=()=>{selected="الكل";$("search").value="";drawCategories();drawProducts();};$("search").addEventListener("input",drawProducts);
 $("place").onclick=async()=>{const name=$("customer").value.trim(),phone=$("phone").value.trim(),note=$("note").value.trim();if(!basket.size){$("status").textContent="أضف المنتجات إلى السلة أولاً.";return;}if(name.length<2||phone.length<6){$("status").textContent="أدخل الاسم ورقم هاتف صحيحاً.";return;}const items=[...basket].map(([product_id,quantity])=>({product_id,quantity}));$("place").disabled=true;$("status").textContent="جارٍ إرسال الطلب…";try{const {data,error}=await db.rpc("place_order",{p_customer_name:name,p_phone:phone,p_note:note,p_items:items});if(error)throw error;basket.clear();drawCart();$("customer").value="";$("phone").value="";$("note").value="";$("status").textContent="تم استلام طلبك بنجاح. رقم الطلب: "+String(data).slice(0,8); }catch(err){$("status").textContent="لم نتمكن من إرسال الطلب. حاول مرة أخرى.";console.error(err);}finally{$("place").disabled=false;}};
 
-let chatUser=null;
+let chatUser=null,chatRefreshTimer=null;
 async function syncChatSession(){
  const {data:{session}}=await db.auth.getSession();chatUser=session?.user||null;
  $("chatLogout").hidden=!chatUser;
@@ -69,8 +69,8 @@ async function loadMessages(){
  $("messages").innerHTML=(data||[]).map(m=>'<div class="msg '+m.sender_role+'"><b>'+(m.sender_role==="admin"?"الكاشير":"أنت")+'</b><div>'+escapeHtml(m.body)+'</div><small class="muted">'+new Date(m.created_at).toLocaleString("ar")+'</small></div>').join("")||'<div class="empty">ابدأ المحادثة بإرسال رسالتك للكاشير.</div>';
  $("messages").scrollTop=$("messages").scrollHeight;
 }
-$("openChat").onclick=async()=>{$("chatPanel").hidden=false;await syncChatSession();$("chatPanel").scrollIntoView({behavior:"smooth",block:"start"});};
-$("closeChat").onclick=()=>{$("chatPanel").hidden=true;};
+$("openChat").onclick=async()=>{$("chatPanel").hidden=false;await syncChatSession();if(chatRefreshTimer)clearInterval(chatRefreshTimer);chatRefreshTimer=setInterval(()=>{if(chatUser&&!$("chatPanel").hidden)loadMessages();},8000);$("chatPanel").scrollIntoView({behavior:"smooth",block:"start"});};
+$("closeChat").onclick=()=>{$("chatPanel").hidden=true;if(chatRefreshTimer){clearInterval(chatRefreshTimer);chatRefreshTimer=null;}};
 $("chatSignup").onclick=async()=>{
  const name=$("chatName").value.trim(),phone=$("chatPhone").value.trim(),email=$("chatEmail").value.trim(),password=$("chatPassword").value;
  if(name.length<2||phone.length<6||!email||password.length<6){$("chatStatus").textContent="أدخل الاسم والهاتف والبريد وكلمة مرور من 6 أحرف على الأقل.";return;}
