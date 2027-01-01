@@ -1,9 +1,16 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#176b3a"><title>إدارة بقالة الرملة</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f4f7f3;color:#183526;font-family:Tahoma,Arial,sans-serif}.head{background:#176b3a;color:white;padding:20px}.wrap{max-width:1050px;margin:22px auto;padding:0 15px}.panel{background:white;border:1px solid #e1e9e1;border-radius:15px;padding:18px;margin-bottom:15px}input,select{font:inherit;padding:11px;border:1px solid #d3dfd4;border-radius:9px;width:100%;margin:6px 0 12px}button{font:inherit;border:0;border-radius:9px;padding:10px 14px;background:#176b3a;color:white;cursor:pointer}button:disabled{opacity:.5}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.order,.product{border:1px solid #e4ebe4;border-radius:12px;padding:13px;margin:10px 0}.muted{color:#748276;font-size:13px}.hidden{display:none}.items{line-height:1.8}.error{color:#a33}.success{color:#176b3a}.sectionTitle{margin-top:0}.productGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.product input,.product select{margin-bottom:7px}.danger{background:#9b3434}@media(max-width:600px){.wrap{margin:12px auto}}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f3;color:#183526;font-family:Tahoma,Arial,sans-serif}.head{background:#176b3a;color:white;padding:20px}.wrap{max-width:1050px;margin:22px auto;padding:0 15px}.panel{background:white;border:1px solid #e1e9e1;border-radius:15px;padding:18px;margin-bottom:15px}input,select{font:inherit;padding:11px;border:1px solid #d3dfd4;border-radius:9px;width:100%;margin:6px 0 12px}button{font:inherit;border:0;border-radius:9px;padding:10px 14px;background:#176b3a;color:white;cursor:pointer}button:disabled{opacity:.5}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.order,.product{border:1px solid #e4ebe4;border-radius:12px;padding:13px;margin:10px 0}.muted{color:#748276;font-size:13px}.hidden{display:none}.items{line-height:1.8}.error{color:#a33}.success{color:#176b3a}.sectionTitle{margin-top:0}.productGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.product input,.product select{margin-bottom:7px}.danger{background:#9b3434}.messages{background:#f8faf8;border:1px solid #dce8dc;border-radius:12px;padding:10px;max-height:320px;overflow:auto;margin:10px 0}.msg{padding:9px 11px;border-radius:10px;margin:7px 0;max-width:88%;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.msg.customer{background:#e7f2e8;margin-right:auto}.msg.admin{background:#edf0f5;margin-left:auto}.customerChoice{display:block;width:100%;text-align:right;margin:7px 0;background:#eef5ee;color:#183526;border:1px solid #dce8dc}.customerChoice small{display:block;color:#718074;font-weight:normal}@media(max-width:600px){.wrap{margin:12px auto}}
 </style></head><body><header class="head"><h2 style="margin:0">لوحة إدارة بقالة الرملة</h2><div>الطلبات والمنتجات وإدارة التجهيز</div></header><main class="wrap">
 <section id="login" class="panel"><h3>دخول الإدارة</h3><label>البريد الإلكتروني<input id="email" type="email" autocomplete="username"></label><label>كلمة المرور<input id="password" type="password" autocomplete="current-password"></label><button id="sign">تسجيل الدخول</button><p class="muted">الدخول لحسابات الإدارة المعتمدة فقط.</p><p id="loginMsg" class="error"></p></section>
 <section id="dashboard" class="hidden"><div class="panel row"><div><b id="who"></b><div class="muted">لوحة التحكم</div></div><button id="refresh">تحديث البيانات</button><button id="logout" style="background:#68766b">خروج</button></div>
 <section class="panel"><h3 class="sectionTitle">طلبات العملاء</h3><div id="orders">جارٍ التحميل…</div></section>
+<section class="panel"><h3 class="sectionTitle">مراسلات العملاء</h3>
+<div class="muted">اختر عميلاً لعرض الرسائل والرد عليه.</div>
+<div id="chatCustomers">جارٍ تحميل المحادثات…</div>
+<div id="adminChat" class="hidden">
+<h4 id="chatCustomerTitle"></h4><div id="adminMessages" class="messages"></div>
+<div class="row"><input id="adminReply" maxlength="2000" placeholder="اكتب رد الكاشير"><button id="sendReply">إرسال الرد</button></div>
+</div></section>
 <section class="panel"><h3 class="sectionTitle">إضافة منتج جديد</h3><div class="row"><label>اسم المنتج<input id="newName" maxlength="120" placeholder="اسم المنتج"></label><label>السعر بالريال اليمني<input id="newPrice" type="number" min="0" step="1" placeholder="السعر"></label></div><div class="row"><label>القسم<select id="newCategory"></select></label><label>رابط صورة (اختياري)<input id="newImage" type="url" placeholder="https://..."></label></div><button id="addProduct">إضافة المنتج</button><span id="productMsg" class="muted"></span></section>
 <section class="panel"><h3 class="sectionTitle">إدارة المنتجات</h3><div id="products" class="productGrid">جارٍ التحميل…</div></section>
 </section></main>
@@ -20,5 +27,41 @@ $("sign").onclick=async()=>{const button=$("sign"),msg=$("loginMsg"),email=$("em
 $("logout").onclick=async()=>{await db.auth.signOut();await showSession();};$("refresh").onclick=refreshAll;
 $("addProduct").onclick=async()=>{const name=$("newName").value.trim(),price=Number($("newPrice").value);if(name.length<2||!Number.isFinite(price)||price<0){$("productMsg").textContent="أدخل اسماً وسعراً صحيحين.";return;}const {error}=await db.from("products").insert({name,price_yer:price,category_id:$("newCategory").value,image_url:$("newImage").value.trim(),is_available:true});$("productMsg").textContent=error?"تعذّرت إضافة المنتج.":"تمت إضافة المنتج.";if(!error){$("newName").value="";$("newPrice").value="";$("newImage").value="";await loadProducts();}};
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.save){const id=b.dataset.save,status=document.querySelector('[data-status="'+id+'"]').value;b.disabled=true;const {error}=await db.from("orders").update({status}).eq("id",id);b.disabled=false;if(error)alert("تعذّر تحديث الحالة.");else await loadOrders();}if(b.dataset.productSave){const id=b.dataset.productSave;const name=document.querySelector('[data-name="'+id+'"]').value.trim(),price=Number(document.querySelector('[data-price="'+id+'"]').value),category_id=document.querySelector('[data-cat="'+id+'"]').value,image_url=document.querySelector('[data-image="'+id+'"]').value.trim(),is_available=document.querySelector('[data-active="'+id+'"]').checked;if(name.length<2||!Number.isFinite(price)||price<0){alert("تحقق من الاسم والسعر.");return;}b.disabled=true;const {error}=await db.from("products").update({name,price_yer:price,category_id,image_url,is_available,updated_at:new Date().toISOString()}).eq("id",id);b.disabled=false;if(error)alert("تعذّر حفظ المنتج.");else{b.textContent="تم الحفظ";setTimeout(()=>b.textContent="حفظ التعديل",1500);}}});
+
+let selectedCustomerId=null,customerProfiles=[];
+async function loadCustomerChats(){
+ const [profiles,messages]=await Promise.all([
+  db.from("customer_profiles").select("user_id,display_name,phone").order("created_at",{ascending:false}).limit(200),
+  db.from("customer_messages").select("customer_id,body,sender_role,created_at").order("created_at",{ascending:false}).limit(500)
+ ]);
+ if(profiles.error||messages.error){$("chatCustomers").textContent="تعذّر تحميل المراسلات.";return;}
+ customerProfiles=profiles.data||[];const latest=new Map();
+ (messages.data||[]).forEach(m=>{if(!latest.has(m.customer_id))latest.set(m.customer_id,m);});
+ $("chatCustomers").innerHTML=customerProfiles.map(p=>{
+  const m=latest.get(p.user_id);
+  return '<button class="customerChoice" data-chat-user="'+p.user_id+'"><b>'+esc(p.display_name)+'</b> · '+esc(p.phone)+'<small>'+(m?esc(m.body.slice(0,90)):"لا توجد رسائل بعد")+'</small></button>';
+ }).join("")||'<p class="muted">لا توجد حسابات عملاء أو محادثات حتى الآن.</p>';
+}
+async function openCustomerChat(id){
+ selectedCustomerId=id;const p=customerProfiles.find(x=>x.user_id===id);$("adminChat").classList.remove("hidden");$("chatCustomerTitle").textContent=p?p.display_name+" · "+p.phone:"محادثة العميل";await loadAdminMessages();
+}
+async function loadAdminMessages(){
+ if(!selectedCustomerId)return;
+ const {data,error}=await db.from("customer_messages").select("id,sender_role,body,created_at").eq("customer_id",selectedCustomerId).order("created_at",{ascending:true}).limit(300);
+ if(error){$("adminMessages").textContent="تعذّر تحميل الرسائل.";return;}
+ $("adminMessages").innerHTML=(data||[]).map(m=>'<div class="msg '+m.sender_role+'"><b>'+(m.sender_role==="admin"?"الكاشير":"العميل")+'</b><div>'+esc(m.body)+'</div><small class="muted">'+new Date(m.created_at).toLocaleString("ar")+'</small></div>').join("")||'<p class="muted">لا توجد رسائل.</p>';
+ $("adminMessages").scrollTop=$("adminMessages").scrollHeight;
+}
+$("sendReply").onclick=async()=>{
+ const body=$("adminReply").value.trim();if(!selectedCustomerId||!body)return;
+ $("sendReply").disabled=true;
+ const {error}=await db.from("customer_messages").insert({customer_id:selectedCustomerId,sender_role:"admin",body});
+ $("sendReply").disabled=false;
+ if(error){alert("تعذّر إرسال الرد.");return;}
+ $("adminReply").value="";await loadAdminMessages();await loadCustomerChats();
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-chat-user]");if(b)openCustomerChat(b.dataset.chatUser);});
+const previousRefreshAll=refreshAll;
+refreshAll=async()=>{await Promise.all([loadOrders(),loadProducts(),loadCustomerChats()]);};
 showSession();
 </script></body></html>
