@@ -64,4 +64,5 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-chat-user]
 const previousRefreshAll=refreshAll;
 refreshAll=async()=>{await Promise.all([loadOrders(),loadProducts(),loadCustomerChats()]);};
 showSession();
+setInterval(()=>{if(!$("dashboard").classList.contains("hidden")){loadCustomerChats();if(selectedCustomerId)loadAdminMessages();}},10000);
 </script></body></html>
