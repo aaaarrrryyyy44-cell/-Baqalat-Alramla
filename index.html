@@ -92,8 +92,12 @@ $("chatLogin").onclick=async()=>{
  $("chatLogin").disabled=true;
  try{
   const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
-  const {data:profile}=await db.from("customer_profiles").select("user_id").eq("user_id",data.user.id).maybeSingle();
-  if(!profile){$("chatStatus").textContent="الحساب لا يحتوي على ملف عميل. تواصل مع إدارة المتجر.";return;}
+  const meta=data.user.user_metadata||{};
+  const name=$("chatName").value.trim()||String(meta.display_name||"").trim();
+  const phone=$("chatPhone").value.trim()||String(meta.phone||"").trim();
+  if(name.length<2||phone.length<6){$("chatStatus").textContent="أدخل اسمك ورقم هاتفك أول مرة لتفعيل حساب المراسلة.";return;}
+  const {error:profileError}=await db.from("customer_profiles").upsert({user_id:data.user.id,display_name:name,phone});
+  if(profileError)throw profileError;
   $("chatStatus").textContent="تم تسجيل الدخول.";await syncChatSession();
  }catch(e){$("chatStatus").textContent="تعذّر تسجيل الدخول. تحقق من البيانات أو تأكيد البريد.";}
  finally{$("chatLogin").disabled=false;}
